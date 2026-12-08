@@ -47,12 +47,23 @@ export PATH="/opt/homebrew/opt/mysql@8.0/bin:$PATH"
 # SQL Term
 alias sqlterm="$HOME/code/sqlterm/sqlterm"
 
+# History
+source <(fzf --zsh)
+HISTSIZE=100000; SAVEHIST=100000; setopt HIST_IGNORE_ALL_DUPS SHARE_HISTORY
+
 # Directory Fuzzy Finder
 work_directory() {
-    cd $(find ~/edgewater ~/code ~/TableSwift/code ~/work -mindepth 1 -maxdepth 2 -type d | fzf)
+  local dir
+  dir=$(find ~/edgewater ~/code ~/TableSwift/code ~/work \
+          -mindepth 1 -maxdepth 2 -type d 2>/dev/null \
+        | fzf --height 40% --reverse)
+  if [[ -n $dir ]]; then
+    cd "$dir"
+  fi
+  zle reset-prompt
 }
 zle -N work_directory
-bindkey -s '^f' work_directory 
+bindkey '^f' work_directory 
 
 
 # The next line updates PATH for the Google Cloud SDK.
