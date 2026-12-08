@@ -9,3 +9,4 @@ ln -sf $(pwd)/waybar.css ~/.config/waybar/style.css
 ln -sf $(pwd)/kitty.conf ~/.config/kitty/kitty.conf
 ln -sf $(pwd)/tmux.conf ~/.tmux.conf
 ln -sf $(pwd)/nvim ~/.config/nvim
+ln -sf $(pwd)/zsh/themes/jp.zsh-theme ~/.oh-my-zsh/custom/jp.zsh-theme
