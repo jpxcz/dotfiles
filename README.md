@@ -9,10 +9,10 @@ $ git clone git@github.com:jpxcz/dotfiles.git ~/dotfiles
 [GIT](https://git-scm.com/)  
 [Tmux Plugin Manager](https://github.com/tmux-plugins/tpm)
 
-## Initial setup
+## Initial Bootstrap
 Whenever we need to do a fresh start of the system
 ```sh
-$ ./setup.sh
+$ ./bootstrap.sh
 ```
 
 ## Folders

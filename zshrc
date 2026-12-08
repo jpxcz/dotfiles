@@ -168,7 +168,7 @@ fi
 alias sqlterm="$HOME/code/sqlterm/sqlterm"
 
 # =============================================================================
-# FZF
+# Custom Commmands
 # =============================================================================
 
 if (( $+commands[fzf] )); then
@@ -200,5 +200,19 @@ if (( $+commands[fzf] )); then
     zle -N work_directory
     bindkey '^f' work_directory
 fi
+
+clear_terminal() {
+    printf '\033[H\033[2J\033[3J'
+
+    zle .reset-prompt
+    zle .redisplay
+
+    if [[ -n "$TMUX" ]]; then
+        tmux clear-history -t "$TMUX_PANE"
+    fi
+}
+
+zle -N clear_terminal
+bindkey '^l' clear_terminal
 
 # zprof
