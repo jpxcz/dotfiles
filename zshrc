@@ -1,3 +1,5 @@
+# zmodload zsh/zprof
+
 # =============================================================================
 # Environment
 # =============================================================================
@@ -44,6 +46,11 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="jp"
 plugins=(git)
 
+zstyle ':omz:update' mode disabled
+
+typeset -U fpath
+fpath=("$HOME/.zsh/completions" $fpath)
+
 source "$ZSH/oh-my-zsh.sh"
 
 # =============================================================================
@@ -63,17 +70,38 @@ setopt HIST_SAVE_NO_DUPS
 # Node.js / NVM
 # =============================================================================
 
-if [[ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ]]; then
-    source "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-elif [[ -s "$NVM_DIR/nvm.sh" ]]; then
-    source "$NVM_DIR/nvm.sh"
-fi
+_nvm_load() {
+    local nvm_path="$HOMEBREW_PREFIX/opt/nvm"
 
-if [[ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ]]; then
-    source "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
-elif [[ -s "$NVM_DIR/bash_completion" ]]; then
-    source "$NVM_DIR/bash_completion"
-fi
+    if [[ ! -s "$nvm_path/nvm.sh" ]]; then
+        nvm_path="$NVM_DIR"
+    fi
+
+    if [[ ! -s "$nvm_path/nvm.sh" ]]; then
+        print -u2 "NVM installation not found"
+        return 1
+    fi
+
+    unfunction nvm node npm npx yarn pnpm corepack
+
+    source "$nvm_path/nvm.sh" || return 1
+
+    if [[ -s "$nvm_path/etc/bash_completion.d/nvm" ]]; then
+        source "$nvm_path/etc/bash_completion.d/nvm"
+    elif [[ -s "$NVM_DIR/bash_completion" ]]; then
+        source "$NVM_DIR/bash_completion"
+    fi
+
+    return 0
+}
+
+nvm()      { _nvm_load && nvm "$@"; }
+node()     { _nvm_load && node "$@"; }
+npm()      { _nvm_load && npm "$@"; }
+npx()      { _nvm_load && npx "$@"; }
+yarn()     { _nvm_load && yarn "$@"; }
+pnpm()     { _nvm_load && pnpm "$@"; }
+corepack() { _nvm_load && corepack "$@"; }
 
 # =============================================================================
 # Docker
@@ -105,8 +133,6 @@ dks() {
 
 if (( $+commands[kubectl] )); then
     alias k='kubectl'
-
-    source <(kubectl completion zsh)
     compdef _kubectl k
 fi
 
@@ -119,8 +145,21 @@ GCLOUD_SDK="$HOME/Downloads/google-cloud-sdk"
 [[ -f "$GCLOUD_SDK/path.zsh.inc" ]] &&
     source "$GCLOUD_SDK/path.zsh.inc"
 
-[[ -f "$GCLOUD_SDK/completion.zsh.inc" ]] &&
-    source "$GCLOUD_SDK/completion.zsh.inc"
+_gcloud_lazy_completion() {
+    local cmd="${words[1]}"
+
+    source "$GCLOUD_SDK/completion.zsh.inc" || return 1
+
+    local handler="${_comps[$cmd]}"
+
+    if [[ -n "$handler" && "$handler" != "_gcloud_lazy_completion" ]]; then
+        "$handler" "$@"
+    fi
+}
+
+if [[ -f "$GCLOUD_SDK/completion.zsh.inc" ]]; then
+    compdef _gcloud_lazy_completion gcloud gsutil bq
+fi
 
 # =============================================================================
 # Applications
@@ -133,7 +172,8 @@ alias sqlterm="$HOME/code/sqlterm/sqlterm"
 # =============================================================================
 
 if (( $+commands[fzf] )); then
-    source <(fzf --zsh)
+    [[ -r "$HOME/.cache/zsh/fzf.zsh" ]] &&
+        source "$HOME/.cache/zsh/fzf.zsh"
 
     work_directory() {
         local dir
@@ -160,3 +200,5 @@ if (( $+commands[fzf] )); then
     zle -N work_directory
     bindkey '^f' work_directory
 fi
+
+# zprof
