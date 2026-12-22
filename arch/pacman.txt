@@ -45,10 +45,12 @@ pipewire-pulse
 polkit-kde-agent
 qt5-wayland
 qt6-wayland
+ripgrep
 slurp
 smartmontools
 steam
 tmux
+tree-sitter-cli
 uwsm
 vim
 waybar
