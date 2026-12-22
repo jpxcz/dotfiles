@@ -1,11 +1,20 @@
+# Accent color: red over SSH, green locally
+if [[ -n $SSH_CONNECTION || -n $SSH_CLIENT || -n $SSH_TTY ]]; then
+  JP_ACCENT=red
+  JP_ERROR=yellow
+else
+  JP_ACCENT=green
+  JP_ERROR=red
+fi
+
 # Prompt
-PROMPT='%(!.%F{red}.%F{green})%c%f $(git_prompt_info)%(?.%F{green}.%F{red})➤%f '
+PROMPT="%(!.%F{red}.%F{$JP_ACCENT})%c%f \$(git_prompt_info)%(?.%F{$JP_ACCENT}.%F{$JP_ERROR})➤%f "
 RPROMPT=''
 
 # Git
-ZSH_THEME_GIT_PROMPT_PREFIX="%F{green}["
+ZSH_THEME_GIT_PROMPT_PREFIX="%F{$JP_ACCENT}["
 ZSH_THEME_GIT_PROMPT_SUFFIX="]%f "
-ZSH_THEME_GIT_PROMPT_DIRTY="%F{yellow}*%F{green}"
+ZSH_THEME_GIT_PROMPT_DIRTY="%F{yellow}*%F{$JP_ACCENT}"
 ZSH_THEME_GIT_PROMPT_CLEAN=""
 
 # Directory listing colors
